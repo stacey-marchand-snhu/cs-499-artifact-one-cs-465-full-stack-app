@@ -1,0 +1,27 @@
+{
+  "name": "cs465-fullstack",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "seed-db": "node ./app_api/models/seed.js",
+    "start": "node ./bin/www"
+  },
+  "overrides": {
+    "handlebars": "4.7.9"
+  },
+  "dependencies": {
+    "cookie-parser": "~1.4.4",
+    "crypto": "^1.0.1",
+    "debug": "~2.6.9",
+    "dotenv": "^17.3.1",
+    "express": "^4.22.1",
+    "express-jwt": "^8.5.1",
+    "hbs": "^4.2.0",
+    "http-errors": "~1.6.3",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.2.1",
+    "morgan": "^1.10.1",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0"
+  }
+}
