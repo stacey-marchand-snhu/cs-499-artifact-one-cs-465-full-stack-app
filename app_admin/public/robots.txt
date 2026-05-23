@@ -1,0 +1,4 @@
+# This is a private administrator portal.
+# Search engines and crawlers should not index this application.
+User-agent: *
+Disallow: /
