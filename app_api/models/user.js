@@ -24,7 +24,7 @@ userSchema.methods.setPassword = function (password) {
 
 // Method to compare entered password against stored hash
 userSchema.methods.validPassword = function (password) {
-  var hash = crypto.pbkdf2Sync(password, this.salt, 1000, 64, 'sha512').toString('hex');
+  const hash = crypto.pbkdf2Sync(password, this.salt, 1000, 64, 'sha512').toString('hex');
   return this.hash === hash;
 };
 
