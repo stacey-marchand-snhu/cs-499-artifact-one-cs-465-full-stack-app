@@ -31,7 +31,7 @@ const emptyForm: TripFormData = {
   description: '',
 }
 
-// Style constants defined outside the component to avoid re-creating these strings on every render.
+// Style constants - defined outside the component to avoid re-creating on every render.
 const inputBaseStyle =
   'w-full px-3 py-2 rounded-lg border border-surface-500 bg-surface-600 text-white text-sm ' +
   'focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus:bg-surface-700 ' +
@@ -40,24 +40,18 @@ const inputErrorStyle = 'border-red-500 bg-red-900/20 focus:ring-red-500 focus:b
 const labelClassStyle = 'block text-xs font-medium uppercase tracking-wide text-cyan-400 mb-1.5'
 
 // Validation patterns.
-// Duration format: "7 days", "10 nights", or compound "4 nights / 5 days".
+// Duration: "7 days", "10 nights", or "4 nights / 5 days".
 const durationRegEx = /^\d+\s+(day|days|night|nights)(\s*\/\s*\d+\s+(day|days|night|nights))?$/i
 // Trip code: uppercase letters, digits, and hyphens, 3–20 characters.
 const codeRegEx = /^[A-Z0-9-]{3,20}$/
-// Image: either a bare filename with a known image extension or a full http(s) URL.
+// Image: a bare filename with a known extension or a full http(s) URL.
 const imageRegEx = /\.(jpe?g|png|gif|webp|svg|avif)(\?.*)?$/i
 const urlRegEx = /^https?:\/\/.+/i
 
-// Returns today's date as a YYYY-MM-DD string for use as the date input's min attribute.
+// Returns today's date as YYYY-MM-DD for use as the date input's min attribute.
 const todayIso = () => new Date().toISOString().split('T')[0]
 
-/**
- * Validates a single form field and returns an error message string,
- * or an empty string if the value is valid.
- *
- * @param key   The field name to validate.
- * @param value The current string value of that field.
- */
+// Validates a single field and returns an error message, or '' if valid.
 const validateField = (key: keyof TripFormData, value: string): string => {
   const v = String(value).trim()
   switch (key) {
@@ -107,7 +101,7 @@ const validateField = (key: keyof TripFormData, value: string): string => {
   }
 }
 
-// Validates every field and returns a map of field → error message; an empty object means the form is valid.
+// Validates all fields; returns a map of field -> error message. Empty = valid.
 const validateAll = (form: TripFormData): FormErrors => {
   const e: FormErrors = {}
   ;(Object.keys(form) as (keyof TripFormData)[]).forEach((key) => {
@@ -125,18 +119,17 @@ const TripForm: React.FC<TripFormProps> = ({
 }) => {
   const navigate = useNavigate()
 
-  // Baseline snapshot used to detect unsaved changes; captured once at mount via a lazy initializer.
+  // Baseline snapshot for dirty-checking; lazy initializer captures it once at mount.
   const [baseline] = useState<TripFormData>(() => ({ ...emptyForm, ...initialValues }))
   const [form, setForm] = useState<TripFormData>(() => ({ ...emptyForm, ...initialValues }))
   const [errors, setErrors] = useState<FormErrors>({})
   const [serverError, setServerError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  // Flags used to suppress the navigation blocker in legitimate exit scenarios.
-  // Set before awaiting onSubmit so the blocker won't fire during the navigation triggered by a successful save.
+  // Set before awaiting onSubmit so the blocker doesn't fire after a successful save.
   const saveSucceeded = useRef(false)
 
-  // Set when the user confirms leaving; allows the blocker's navigate() call to proceed unblocked.
+  // Set when the user confirms leaving, so the blocker's navigate() proceeds unblocked.
   const discarding = useRef(false)
 
   // True when any field differs from its baseline value.
@@ -145,8 +138,7 @@ const TripForm: React.FC<TripFormProps> = ({
     [form, baseline]
   )
 
-  // Block in-app navigation when there are unsaved changes. The blocker is
-  // bypassed after a successful save or when the user explicitly confirms leaving.
+  // Block in-app navigation when dirty; bypassed after a save or user confirmation.
   const blocker = useBlocker(({ currentLocation, nextLocation }) => {
     return (
       !saveSucceeded.current &&
@@ -156,8 +148,7 @@ const TripForm: React.FC<TripFormProps> = ({
     )
   })
 
-  // Warn the browser's native unload dialog (tab close, refresh, external link)
-  // when there are unsaved changes.
+  // Triggers the browser's native unload warning when there are unsaved changes.
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (isDirty) e.preventDefault()
@@ -166,9 +157,7 @@ const TripForm: React.FC<TripFormProps> = ({
     return () => window.removeEventListener('beforeunload', handler)
   }, [isDirty])
 
-  // Pressing Escape anywhere on the page triggers cancel, regardless of which
-  // element has focus. If a native <dialog> is open (e.g., the unsaved-changes
-  // blocker), that dialog handles its own Escape and this handler steps aside.
+  // Escape triggers cancel; defers to any open <dialog> that handles its own Escape.
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
@@ -179,16 +168,14 @@ const TripForm: React.FC<TripFormProps> = ({
     return () => document.removeEventListener('keydown', handleEscape)
   }, [onCancel])
 
-  // Prevents Enter key presses from submitting the form mid-edit, except
-  // inside textarea elements where Enter is valid for entering new lines.
+  // Prevent Enter from submitting, except inside textareas.
   const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
     if (e.key === 'Enter' && (e.target as HTMLElement).tagName !== 'TEXTAREA') {
       e.preventDefault()
     }
   }
 
-  // Updates form state on every keystroke and validates the changed field in real time.
-  // The code field is auto-uppercased.
+  // Updates form state on each keystroke and validates in real time; auto-uppercases the code field.
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name } = e.target
     const value = name === 'code' ? e.target.value.toUpperCase() : e.target.value
@@ -197,8 +184,7 @@ const TripForm: React.FC<TripFormProps> = ({
     setErrors((prev) => ({ ...prev, [name]: msg || undefined }))
   }
 
-  // Validates a single field when focus leaves it, ensuring errors appear
-  // even if the user tabs through a field without typing anything.
+  // Validates on blur so errors appear even if the user tabs through without typing.
   const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
     const key = name as keyof TripFormData
@@ -206,9 +192,7 @@ const TripForm: React.FC<TripFormProps> = ({
     setErrors((prev) => ({ ...prev, [key]: msg || undefined }))
   }
 
-  // Runs full validation, then calls onSubmit if all fields are valid.
-  // saveSucceeded is set before the await so the blocker won't interrupt
-  // the navigation the parent triggers after a successful save.
+  // Validates all fields, then calls onSubmit. Sets saveSucceeded before awaiting to prevent the blocker from firing.
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setServerError('')
@@ -227,14 +211,7 @@ const TripForm: React.FC<TripFormProps> = ({
     }
   }
 
-  /**
-   * Renders a labeled input field with inline validation feedback.
-   *
-   * @param key   The TripFormData key this field is bound to.
-   * @param label The human-readable label shown above the input.
-   * @param props Optional HTML input attributes (e.g., type, placeholder, maxLength).
-   * @param hint  Optional hint text shown below the input when there is no error.
-   */
+  // Renders a labeled input with inline validation feedback and an optional hint.
   const field = (
     key: keyof TripFormData,
     label: string,
@@ -275,7 +252,7 @@ const TripForm: React.FC<TripFormProps> = ({
         noValidate
         className="bg-surface-700 rounded-xl shadow-xl border border-surface-500 p-6 max-w-3xl"
       >
-        {/* Server-level error banner - shown when the API call fails after passing validation */}
+        {/* Server error banner */}
         {serverError && (
           <div className="mb-5 px-4 py-3 rounded-lg bg-red-900/20 border border-red-800 text-red-400 text-sm">
             {serverError}
@@ -308,7 +285,7 @@ const TripForm: React.FC<TripFormProps> = ({
               className={`${inputBaseStyle} ${errors.name ? inputErrorStyle : ''}`}
             />
 
-            {/* Validation error on left, character counter on right */}
+            {/* Error left, counter right */}
             <div className="flex justify-between mt-1">
               {errors.name ? <p className="text-xs text-red-400">{errors.name}</p> : <span />}
               <p
@@ -352,7 +329,7 @@ const TripForm: React.FC<TripFormProps> = ({
               className={`${inputBaseStyle} ${errors.resort ? inputErrorStyle : ''}`}
             />
 
-            {/* Validation error on the left, character counter on the right */}
+            {/* Error left, counter right */}
             <div className="flex justify-between mt-1">
               {errors.resort ? <p className="text-xs text-red-400">{errors.resort}</p> : <span />}
               <p
@@ -372,7 +349,7 @@ const TripForm: React.FC<TripFormProps> = ({
           )}
         </div>
 
-        {/* Row 4 - Image filename or URL */}
+        {/* Row 4 - Image */}
         <div className="mb-5">
           {field(
             'image',
@@ -399,7 +376,7 @@ const TripForm: React.FC<TripFormProps> = ({
             className={`${inputBaseStyle} resize-y min-h-[100px] ${errors.description ? inputErrorStyle : ''}`}
           />
 
-          {/* Validation hint on the left, character counter on the right */}
+          {/* Hint left, counter right */}
           <div className="flex justify-between mt-1">
             {errors.description ? (
               <p className="text-xs text-red-400">{errors.description}</p>

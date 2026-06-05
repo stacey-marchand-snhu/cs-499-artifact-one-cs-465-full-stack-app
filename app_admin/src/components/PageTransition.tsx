@@ -10,7 +10,7 @@ import React from 'react'
 
 interface PageTransitionProps {
   children: React.ReactNode
-  // Changing this key restarts the animation
+  // Changing this key restarts the animation.
   locationKey: string
 }
 

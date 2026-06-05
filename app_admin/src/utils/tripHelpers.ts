@@ -8,7 +8,8 @@
 
 import DOMPurify from 'dompurify'
 
-// Sanitizes an HTML string using DOMPurify so it is safe to inject via dangerouslySetInnerHTML.
+// Sanitizes an HTML string using DOMPurify so it is safe to inject via
+// dangerouslySetInnerHTML. Allows common formatting tags only.
 export const sanitizeHtml = (html: string): string => {
   const clean = DOMPurify.sanitize(html, {
     ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'b', 'i', 'ul', 'ol', 'li', 'h3', 'h4', 'a'],
@@ -21,8 +22,10 @@ export const sanitizeHtml = (html: string): string => {
   return doc.body.innerHTML
 }
 
-// Resolves a trip image filename to a full URL. Bare filenames are served by the Express static
-// middleware at /images/<filename>; absolute http(s) URLs are returned unchanged.
+// Resolves a trip image filename to a full URL.
+// Images are stored as bare filenames (e.g. "reef1.jpg") and served
+// by the Express static middleware at /images/<filename>.
+// Absolute URLs (starting with "http") are returned unchanged.
 export const resolveImageUrl = (image: string): string => {
   if (image.startsWith('http')) return image
   const base = (import.meta.env.VITE_API_URL ?? '').replace(/\/api$/, '')

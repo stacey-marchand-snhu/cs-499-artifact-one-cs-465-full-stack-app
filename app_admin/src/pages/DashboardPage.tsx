@@ -2,7 +2,7 @@
  * File: DashboardPage.tsx
  * Author: Stacey Marchand
  * Class: SNHU CS-499 Capstone
- * Purpose: Main dashboard page that fetches and displays all trips as cards
+ * Purpose: Main dashboard page that fetches and displays all trips as cards,
  *          and shows toast notifications passed via React Router navigation state.
  */
 
@@ -12,6 +12,7 @@ import { getTrips } from '../api/tripApi'
 import { Trip } from '../models/Trip'
 import TripCard from '../components/TripCard'
 import Toast from '../components/Toast'
+import { useAuth } from '../api/AuthContext'
 
 // Describes the navigation state shape used to pass toast messages between pages.
 interface LocationState {
@@ -23,6 +24,27 @@ const DashboardPage: React.FC = () => {
   const [trips, setTrips] = useState<Trip[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const { isAdmin } = useAuth()
+  const admin = isAdmin()
+
+  // Track the number of visible columns so cards can be distributed into explicit
+  // column divs. This prevents CSS columns from rebalancing the entire layout
+  // whenever a card expands or collapses its description.
+  const [numCols, setNumCols] = useState(() => {
+    if (window.innerWidth >= 1024) return 3
+    if (window.innerWidth >= 640) return 2
+    return 1
+  })
+
+  useEffect(() => {
+    const update = () => {
+      if (window.innerWidth >= 1024) setNumCols(3)
+      else if (window.innerWidth >= 640) setNumCols(2)
+      else setNumCols(1)
+    }
+    window.addEventListener('resize', update, { passive: true })
+    return () => window.removeEventListener('resize', update)
+  }, [])
 
   // Local toast triggered by in-page actions (e.g., deletion).
   const [toast, setToast] = useState<{
@@ -30,13 +52,14 @@ const DashboardPage: React.FC = () => {
     type: 'success' | 'info' | 'warning'
   } | null>(null)
 
-  // Counter that re-triggers the fetch effect on deletions without calling setState synchronously in the effect body.
+  // Incrementing this counter re-runs the fetch effect without needing a
+  // fetchTrips callback that would call setState synchronously in an effect.
   const [refreshCounter, setRefreshCounter] = useState(0)
 
   const navigate = useNavigate()
   const location = useLocation()
 
-  // Re-run on initial load and after deletions; setState is deferred to async callbacks to avoid React warnings.
+  // Fetch trips whenever refreshCounter changes (initial load + after deletions).
   useEffect(() => {
     let cancelled = false
     getTrips()
@@ -58,7 +81,7 @@ const DashboardPage: React.FC = () => {
     }
   }, [refreshCounter])
 
-  // Derive the nav-state toast during render; navToast is null when there is no pending message.
+  // Derive the navigation-state toast directly during render.
   const locationState = location.state as LocationState | null
   const navToast = locationState?.toast
     ? {
@@ -110,13 +133,15 @@ const DashboardPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Add Trip button */}
-        <button
-          onClick={handleAddTrip}
-          className="bg-cyan-600 hover:bg-cyan-700 text-white font-medium text-sm px-5 py-2.5 rounded-lg shadow-sm transition-colors whitespace-nowrap"
-        >
-          + Add New Trip
-        </button>
+        {/* Add Trip button - admin only */}
+        {admin && (
+          <button
+            onClick={handleAddTrip}
+            className="bg-cyan-600 hover:bg-cyan-700 text-white font-medium text-sm px-5 py-2.5 rounded-lg shadow-sm transition-colors whitespace-nowrap"
+          >
+            + Add New Trip
+          </button>
+        )}
       </div>
 
       {/* Error state - shown when the API request fails */}
@@ -139,17 +164,30 @@ const DashboardPage: React.FC = () => {
       {!loading && !error && trips.length === 0 && (
         <div className="text-center py-20 text-slate-500">
           <p className="text-base">No trips found.</p>
-          <p className="text-sm mt-1">
-            Click <strong className="text-white">+ Add New Trip</strong> to get started.
-          </p>
+          {admin && (
+            <p className="text-sm mt-1">
+              Click <strong className="text-white">+ Add New Trip</strong> to get started.
+            </p>
+          )}
         </div>
       )}
 
-      {/* Trip grid - responsive 1/2/3 column layout depending on viewport width */}
+      {/* Trip columns - responsive 1/2/3 column layout depending on viewport width */}
       {!loading && trips.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
-          {trips.map((trip) => (
-            <TripCard key={trip._id} trip={trip} onDeleted={handleTripDeleted} />
+        <div className="flex gap-6">
+          {Array.from({ length: numCols }, (_, col) => (
+            <div key={col} className="flex-1 min-w-0 flex flex-col gap-6">
+              {trips
+                .filter((_, i) => i % numCols === col)
+                .map((trip) => (
+                  <TripCard
+                    key={trip.id}
+                    trip={trip}
+                    onDeleted={handleTripDeleted}
+                    isAdmin={admin}
+                  />
+                ))}
+            </div>
           ))}
         </div>
       )}

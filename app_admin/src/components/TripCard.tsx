@@ -16,11 +16,12 @@ import { resolveImageUrl, sanitizeHtml } from '../utils/tripHelpers'
 interface TripCardProps {
   trip: Trip
   onDeleted: (message?: string) => void
+  isAdmin?: boolean
 }
 
 const fallbackImage = 'https://placehold.co/400x220/1a2a4a/c8d8f0?text=No+Image'
 
-const TripCard: React.FC<TripCardProps> = ({ trip, onDeleted }) => {
+const TripCard: React.FC<TripCardProps> = ({ trip, onDeleted, isAdmin = false }) => {
   const navigate = useNavigate()
   const [showConfirm, setShowConfirm] = useState(false)
   const [deleteError, setDeleteError] = useState('')
@@ -52,10 +53,12 @@ const TripCard: React.FC<TripCardProps> = ({ trip, onDeleted }) => {
 
   const imageUrl = resolveImageUrl(trip.image)
 
-  // Memoize sanitization - DOMPurify + DOMParser are expensive and trip.description is stable.
+  // Memoize sanitization DOMPurify + DOMParser are expensive and trip.description is stable.
   const sanitizedDescription = useMemo(() => sanitizeHtml(trip.description), [trip.description])
 
-  // useLayoutEffect reads scrollHeight before the browser paints, preventing a "View more" flash on first render.
+  // useLayoutEffect runs synchronously after the DOM is updated, before the browser paints.
+  // This is intentional... Reading scrollHeight here avoids a visible flash where the
+  // "View more" button appears after the initial render.
   useLayoutEffect(() => {
     if (clampRef.current) {
       setIsTruncated(clampRef.current.scrollHeight > clampRef.current.clientHeight)
@@ -66,7 +69,7 @@ const TripCard: React.FC<TripCardProps> = ({ trip, onDeleted }) => {
   const formattedDate = useMemo(
     () =>
       trip.start
-        ? new Date(trip.start).toLocaleDateString('en-US', {
+        ? new Date(`${trip.start}T00:00:00`).toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'long',
             day: 'numeric',
@@ -127,7 +130,8 @@ const TripCard: React.FC<TripCardProps> = ({ trip, onDeleted }) => {
             ref={clampRef}
             className={`relative mb-1 overflow-hidden transition-[max-height] duration-300 ease-in-out ${expanded ? 'max-h-[500px]' : 'max-h-[6rem]'}`}
           >
-            {/* dangerouslySetInnerHTML is safe here - content is run through DOMPurify before being stored */}
+            {/* Sanitized HTML description - dangerouslySetInnerHTML is safe here because
+                the content is run through DOMPurify before being stored */}
             <div
               className="text-sm text-slate-400 prose prose-sm prose-invert max-w-none
                 [&>p]:mb-2 [&>ul]:list-disc [&>ul]:pl-4 [&>ol]:list-decimal [&>ol]:pl-4
@@ -178,23 +182,27 @@ const TripCard: React.FC<TripCardProps> = ({ trip, onDeleted }) => {
               <span className="text-xs font-normal text-slate-500 ml-0.5">/person</span>
             </span>
 
-            {/* Buttons */}
+            {/* Buttons - only admins can edit or delete */}
             <div className="flex gap-2">
-              {/* Delete */}
-              <button
-                onClick={handleDeleteRequest}
-                className="text-sm font-medium bg-red-900/20 hover:bg-red-900/40 text-red-400 border border-red-800 px-3 py-1.5 rounded-lg transition-colors"
-              >
-                Delete
-              </button>
+              {isAdmin && (
+                <>
+                  {/* Delete */}
+                  <button
+                    onClick={handleDeleteRequest}
+                    className="text-sm font-medium bg-red-900/20 hover:bg-red-900/40 text-red-400 border border-red-800 px-3 py-1.5 rounded-lg transition-colors"
+                  >
+                    Delete
+                  </button>
 
-              {/* Edit */}
-              <button
-                onClick={handleEdit}
-                className="text-sm font-medium bg-cyan-600 hover:bg-cyan-700 text-white px-3 py-1.5 rounded-lg transition-colors"
-              >
-                Edit
-              </button>
+                  {/* Edit */}
+                  <button
+                    onClick={handleEdit}
+                    className="text-sm font-medium bg-cyan-600 hover:bg-cyan-700 text-white px-3 py-1.5 rounded-lg transition-colors"
+                  >
+                    Edit
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

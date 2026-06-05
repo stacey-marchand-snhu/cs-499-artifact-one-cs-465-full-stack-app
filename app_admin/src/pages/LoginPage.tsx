@@ -2,15 +2,16 @@
  * File: LoginPage.tsx
  * Author: Stacey Marchand
  * Class: SNHU CS-499 Capstone
- * Purpose: Login page that authenticates the user via the REST API and stores
- *          the returned JWT in a cookie via AuthContext.
+ * Purpose: Login page that authenticates the user via Firebase email/password
+ *          and redirects to the dashboard on success.
  */
 
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../api/AuthContext'
 import { login } from '../api/authApi'
 import { Eye, EyeOff } from 'lucide-react'
+import axios from 'axios'
 
 interface FormState {
   email: string
@@ -36,7 +37,7 @@ const validateField = (name: keyof FormState, value: string): string => {
 
 const LoginPage: React.FC = () => {
   const navigate = useNavigate()
-  const { saveToken, isLoggedIn } = useAuth()
+  const { isLoggedIn } = useAuth()
 
   // Redirect immediately if the user is already authenticated.
   useEffect(() => {
@@ -49,7 +50,8 @@ const LoginPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
-  // Updates form state on every keystroke, validates the changed field in real time, and clears any stale server error.
+  // Updates form state on every keystroke, validates the changed field in real time,
+  // and clears any stale server error so the user gets immediate feedback while correcting input.
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
     setForm((prev) => ({ ...prev, [name]: value }))
@@ -80,14 +82,10 @@ const LoginPage: React.FC = () => {
     setSubmitting(true)
 
     try {
-      const response = await login(form)
-      saveToken(response.token)
+      await login(form)
       navigate('/', { state: { toast: 'Logged in successfully!', toastType: 'success' } })
     } catch (err: unknown) {
-      // Axios types the caught error as unknown, so the response status must be cast out.
-      const status = (err as { response?: { status?: number } })?.response?.status
-
-      if (status === 429) {
+      if (axios.isAxiosError(err) && err.response?.status === 429) {
         setServerError('Too many failed login attempts. Please wait 5 minutes before trying again.')
       } else {
         setServerError('Login failed. Please check your credentials and try again.')

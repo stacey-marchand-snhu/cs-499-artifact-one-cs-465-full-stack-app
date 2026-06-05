@@ -32,17 +32,20 @@ const icons = {
 const Toast: React.FC<ToastProps> = ({ message, type = 'success', duration = 3500, onDone }) => {
   const [visible, setVisible] = useState(false)
 
-  // Stable ref for onDone so the effect doesn't re-run on every parent render.
+  // Keep a stable ref to onDone so the effect does not re-fire when the
+  // parent re-renders and passes a new inline function reference.
   const onDoneRef = useRef(onDone)
   useEffect(() => {
     onDoneRef.current = onDone
   })
 
   useEffect(() => {
-    // Defer the slide-in to the next paint so the CSS transition has an initial from-state.
+    // Defer the slide-in to the next paint so the browser has committed the
+    // initial opacity-0 state and the CSS transition has something to animate from.
     const show = requestAnimationFrame(() => setVisible(true))
 
-    // Start fade-out 400ms early so the transition completes before onDone() unmounts the component.
+    // Begin the fade-out 400ms before the toast is fully removed so the
+    // transition completes before onDone() unmounts the component.
     const hide = setTimeout(() => setVisible(false), duration - 400)
     const done = setTimeout(() => onDoneRef.current(), duration)
 

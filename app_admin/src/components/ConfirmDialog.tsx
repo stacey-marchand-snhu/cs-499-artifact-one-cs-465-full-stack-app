@@ -37,7 +37,9 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   return (
     <dialog
       ref={dialogRef}
-      // Prevent default on the native cancel event to keep onCancel in control of the Escape key.
+      // The browser fires the cancel event when the user presses Escape.
+      // Calling preventDefault() stops the browser from closing the dialog on its own
+      // so our onCancel handler stays in control.
       onCancel={(e) => {
         e.preventDefault()
         onCancel()

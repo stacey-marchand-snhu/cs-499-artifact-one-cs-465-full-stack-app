@@ -2,18 +2,20 @@
  * File: authApi.ts
  * Author: Stacey Marchand
  * Class: SNHU CS-499 Capstone
- * Purpose: Client-side login function that posts credentials to the REST API
- *          and returns the JWT auth token on success.
+ * Purpose: Client-side login function that authenticates the user via Firebase
+ *          email/password sign-in and lets onAuthStateChanged handle session state.
  */
 
-import api from './axiosInstance'
-import { AuthResponse } from '../models/AuthResponse'
+import { signInWithEmailAndPassword } from 'firebase/auth'
+import { auth } from './firebase'
 
 export interface LoginPayload {
   email: string
   password: string
 }
 
-// Submits login credentials and returns a JWT auth token on success.
-export const login = (payload: LoginPayload): Promise<AuthResponse> =>
-  api.post<AuthResponse>('/login', payload).then((r) => r.data)
+// Signs the user in via Firebase. The Firebase SDK's onAuthStateChanged listener
+// in AuthContext picks up the new session automatically - no token wrangling needed.
+export const login = async (payload: LoginPayload): Promise<void> => {
+  await signInWithEmailAndPassword(auth, payload.email, payload.password)
+}

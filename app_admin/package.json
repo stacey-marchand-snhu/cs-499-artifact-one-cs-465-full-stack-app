@@ -8,62 +8,41 @@
   "scripts": {
     "start": "vite",
     "build": "tsc && vite build",
-    "lint": "eslint src --ext .ts,.tsx",
-    "lint:fix": "eslint src --ext .ts,.tsx --fix",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{js,json,md}\""
   },
   "dependencies": {
     "@types/dompurify": "^3.0.5",
     "axios": "^1.16.0",
     "dompurify": "^3.4.2",
-    "js-cookie": "^3.0.5",
-    "jwt-decode": "^4.0.0",
+    "firebase": "^12.13.0",
     "lucide-react": "^1.14.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-router-dom": "^6.30.3"
   },
   "devDependencies": {
-    "@types/js-cookie": "^3.0.6",
+    "@eslint/js": "^10.0.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@typescript-eslint/eslint-plugin": "^8.59.3",
     "@typescript-eslint/parser": "^8.59.3",
     "@vitejs/plugin-react": "^4.5.2",
-    "@vitest/coverage-v8": "^3.2.1",
+    "@vitest/coverage-v8": "^4.1.8",
     "autoprefixer": "^10.4.21",
+    "eslint": "^10.3.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.6.0",
     "jsdom": "^26.1.0",
     "postcss": "^8.5.14",
     "prettier": "^3.8.3",
     "tailwindcss": "^3.4.19",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
-    "vitest": "^3.2.1"
-  },
-  "eslintConfig": {
-    "parser": "@typescript-eslint/parser",
-    "parserOptions": {
-      "ecmaVersion": "latest",
-      "sourceType": "module",
-      "ecmaFeatures": { "jsx": true }
-    },
-    "extends": [
-      "eslint:recommended",
-      "plugin:@typescript-eslint/recommended",
-      "plugin:react-hooks/recommended",
-      "prettier"
-    ],
-    "plugins": [
-      "@typescript-eslint",
-      "react-hooks",
-      "prettier"
-    ],
-    "rules": {
-      "prettier/prettier": "warn"
-    }
+    "vitest": "^4.1.8"
   },
   "prettier": {
     "semi": false,
@@ -72,7 +51,8 @@
     "trailingComma": "es5",
     "printWidth": 100,
     "tabWidth": 2,
-    "arrowParens": "always"
+    "arrowParens": "always",
+    "endOfLine": "lf"
   },
   "browserslist": {
     "production": [
