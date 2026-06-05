@@ -6,9 +6,9 @@
  *          the admin application.
  */
 
-// Represents a trip document returned from the API, including the MongoDB-assigned _id.
+// Represents a trip document returned from the Firestore-backed API.
 export interface Trip {
-  _id: string
+  id: string // Firestore document ID
   code: string
   name: string
   length: string
@@ -19,5 +19,5 @@ export interface Trip {
   description: string
 }
 
-// TripFormData mirrors Trip but without _id, which is not known at creation time.
-export type TripFormData = Omit<Trip, '_id'>
+// TripFormData mirrors Trip but without id, which is assigned by Firestore.
+export type TripFormData = Omit<Trip, 'id'>

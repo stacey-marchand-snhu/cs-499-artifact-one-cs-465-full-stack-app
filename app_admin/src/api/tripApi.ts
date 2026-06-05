@@ -17,7 +17,7 @@ export const getTrips = (): Promise<Trip[]> => api.get<Trip[]>('/trips').then((r
 export const getTrip = (code: string): Promise<Trip[]> =>
   api.get<Trip[]>(`/trips/${code}`).then((r) => r.data)
 
-// Creates a new trip and returns the saved document including its assigned _id.
+// Creates a new trip and returns the saved document including its Firestore-assigned id.
 export const addTrip = (trip: TripFormData): Promise<Trip> =>
   api.post<Trip>('/trips', trip).then((r) => r.data)
 

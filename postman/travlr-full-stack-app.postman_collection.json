@@ -1,0 +1,481 @@
+{
+  "info": {
+    "_postman_id": "3218f743-ff21-4af1-8275-f8a9f4ebcb5f",
+    "name": "travlr-full-stack-app",
+    "description": "# Travlr Full Stack App\n\nThis collection contains API requests for the **Travlr** full-stack travel application. It covers two main areas:\n\n- **Authentication** – User registration and Firebase-based login.\n- **Trip Management** – Create, read, and update travel trips.\n\n**Base URL:** `http://localhost:3000/api`\n\nUse the `{{firebaseApiKey}}` environment variable for Firebase authentication requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "26434061"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "User Registration",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "Stacey",
+                  "type": "text",
+                  "uuid": "0b545fe3-932d-4e5e-965b-ab72e0a9e38c"
+                },
+                {
+                  "key": "email",
+                  "value": "stacey.marchand@snhu.edu",
+                  "type": "text",
+                  "uuid": "5dd1c674-8e3b-4e1a-b15b-789d6b7c8c99"
+                },
+                {
+                  "key": "password",
+                  "value": "Password1234!",
+                  "type": "text",
+                  "uuid": "72fb7d55-2369-46c2-855e-7b1960c6f990"
+                },
+                {
+                  "key": "role",
+                  "value": "admin",
+                  "type": "text",
+                  "uuid": "f5844516-2944-4906-b5cb-614c90269a2b"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Registers a new user account. Sends user credentials (e.g., name, email, password) in the request body and returns a confirmation upon successful registration."
+          },
+          "response": []
+        },
+        {
+          "name": "Firebase Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"authToken\", jsonData.idToken);",
+                  "    console.log(\"Firebase ID token saved to collectionVariable 'authToken'\");",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "disabled": false
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"stacey.marchand@snhu.edu\",\r\n    \"password\": \"Password1234!\",\r\n    \"returnSecureToken\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}",
+              "protocol": "https",
+              "host": [
+                "identitytoolkit",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "accounts:signInWithPassword"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{firebaseApiKey}}"
+                }
+              ]
+            },
+            "description": "Authenticates a user via Firebase. Sends the user's email and password to the Firebase Identity Toolkit and returns an ID token on success. Requires the `{{firebaseApiKey}}` variable to be set."
+          },
+          "response": []
+        }
+      ],
+      "description": "Requests for user authentication, including registration and Firebase-based login."
+    },
+    {
+      "name": "Get Trip by ID",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "code",
+              "value": "MEGR220119",
+              "type": "text",
+              "uuid": "04c3fc1b-877b-47eb-8f48-d815d17c98ec"
+            },
+            {
+              "key": "name",
+              "value": "Mega Reef",
+              "type": "text",
+              "uuid": "4cac7a66-2af8-434b-a33b-6546e2ab9bb2"
+            },
+            {
+              "key": "length",
+              "value": "6 nights / 7 days",
+              "type": "text",
+              "uuid": "ff32d060-92e5-47f1-9cb5-477cc8b5cccb"
+            },
+            {
+              "key": "start",
+              "value": "2022-01-19T08:00:00Z",
+              "type": "text",
+              "uuid": "4f661791-7cdb-477f-ad57-43037d3d25ad"
+            },
+            {
+              "key": "resort",
+              "value": "Barrier Island Resort, 5 stars",
+              "type": "text",
+              "uuid": "aae66cfb-f627-4bf9-967c-e482ff7d4d52"
+            },
+            {
+              "key": "perPerson",
+              "value": "3499.00",
+              "type": "text",
+              "uuid": "6e8d4d6b-35f8-45e0-9ee8-8e35f111f1f8"
+            },
+            {
+              "key": "image",
+              "value": "reef3.jpg",
+              "type": "text",
+              "uuid": "45d8aed1-b0ab-42f9-b870-f952e1739fb4"
+            },
+            {
+              "key": "description",
+              "value": "<p>The great barrier reef awaits!</p>",
+              "type": "text",
+              "uuid": "8a3b7ef2-6c5a-473d-8efe-92352be1ca83"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/trips/DAWR210315",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "trips",
+            "DAWR210315"
+          ]
+        },
+        "description": "Retrieves the details of a single trip by its trip code."
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Trips",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "code",
+              "value": "MEGR220119",
+              "type": "text",
+              "uuid": "04c3fc1b-877b-47eb-8f48-d815d17c98ec"
+            },
+            {
+              "key": "name",
+              "value": "Mega Reef",
+              "type": "text",
+              "uuid": "4cac7a66-2af8-434b-a33b-6546e2ab9bb2"
+            },
+            {
+              "key": "length",
+              "value": "6 nights / 7 days",
+              "type": "text",
+              "uuid": "ff32d060-92e5-47f1-9cb5-477cc8b5cccb"
+            },
+            {
+              "key": "start",
+              "value": "2022-01-19T08:00:00Z",
+              "type": "text",
+              "uuid": "4f661791-7cdb-477f-ad57-43037d3d25ad"
+            },
+            {
+              "key": "resort",
+              "value": "Barrier Island Resort, 5 stars",
+              "type": "text",
+              "uuid": "aae66cfb-f627-4bf9-967c-e482ff7d4d52"
+            },
+            {
+              "key": "perPerson",
+              "value": "3499.00",
+              "type": "text",
+              "uuid": "6e8d4d6b-35f8-45e0-9ee8-8e35f111f1f8"
+            },
+            {
+              "key": "image",
+              "value": "reef3.jpg",
+              "type": "text",
+              "uuid": "45d8aed1-b0ab-42f9-b870-f952e1739fb4"
+            },
+            {
+              "key": "description",
+              "value": "<p>The great barrier reef awaits!</p>",
+              "type": "text",
+              "uuid": "8a3b7ef2-6c5a-473d-8efe-92352be1ca83"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/trips",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "trips"
+          ]
+        },
+        "description": "Retrieves a list of all available trips from the API."
+      },
+      "response": []
+    },
+    {
+      "name": "Add Trip",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{authToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "code",
+              "value": "MEGR220119",
+              "type": "text",
+              "uuid": "04c3fc1b-877b-47eb-8f48-d815d17c98ec"
+            },
+            {
+              "key": "name",
+              "value": "Mega Reef",
+              "type": "text",
+              "uuid": "4cac7a66-2af8-434b-a33b-6546e2ab9bb2"
+            },
+            {
+              "key": "length",
+              "value": "6 nights / 7 days",
+              "type": "text",
+              "uuid": "ff32d060-92e5-47f1-9cb5-477cc8b5cccb"
+            },
+            {
+              "key": "start",
+              "value": "2027-02-01",
+              "type": "text",
+              "uuid": "4f661791-7cdb-477f-ad57-43037d3d25ad"
+            },
+            {
+              "key": "resort",
+              "value": "Barrier Island Resort, 5 stars",
+              "type": "text",
+              "uuid": "aae66cfb-f627-4bf9-967c-e482ff7d4d52"
+            },
+            {
+              "key": "perPerson",
+              "value": "3499.00",
+              "type": "text",
+              "uuid": "6e8d4d6b-35f8-45e0-9ee8-8e35f111f1f8"
+            },
+            {
+              "key": "image",
+              "value": "reef3.jpg",
+              "type": "text",
+              "uuid": "45d8aed1-b0ab-42f9-b870-f952e1739fb4"
+            },
+            {
+              "key": "description",
+              "value": "<p>The great barrier reef awaits!</p>",
+              "type": "text",
+              "uuid": "8a3b7ef2-6c5a-473d-8efe-92352be1ca83"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/trips",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "trips"
+          ]
+        },
+        "description": "Creates a new trip. Sends trip details (e.g., code, name, length, start date, resort) in the request body. Requires a valid Bearer token for authorization."
+      },
+      "response": []
+    },
+    {
+      "name": "Update Trip",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{authToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "code",
+              "value": "MEGR220119",
+              "type": "text",
+              "uuid": "04c3fc1b-877b-47eb-8f48-d815d17c98ec"
+            },
+            {
+              "key": "name",
+              "value": "Mega Reef",
+              "type": "text",
+              "uuid": "4cac7a66-2af8-434b-a33b-6546e2ab9bb2"
+            },
+            {
+              "key": "length",
+              "value": "5 nights / 6 days",
+              "type": "text",
+              "uuid": "ff32d060-92e5-47f1-9cb5-477cc8b5cccb"
+            },
+            {
+              "key": "start",
+              "value": "2027-05-13",
+              "type": "text",
+              "uuid": "4f661791-7cdb-477f-ad57-43037d3d25ad"
+            },
+            {
+              "key": "resort",
+              "value": "Barrier Island Resort, 5 stars",
+              "type": "text",
+              "uuid": "aae66cfb-f627-4bf9-967c-e482ff7d4d52"
+            },
+            {
+              "key": "perPerson",
+              "value": "3499.00",
+              "type": "text",
+              "uuid": "6e8d4d6b-35f8-45e0-9ee8-8e35f111f1f8"
+            },
+            {
+              "key": "image",
+              "value": "reef3.jpg",
+              "type": "text",
+              "uuid": "45d8aed1-b0ab-42f9-b870-f952e1739fb4"
+            },
+            {
+              "key": "description",
+              "value": "<p>The great barrier reef awaits!</p>",
+              "type": "text",
+              "uuid": "8a3b7ef2-6c5a-473d-8efe-92352be1ca83"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/trips/MEGR220119",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "trips",
+            "MEGR220119"
+          ]
+        },
+        "description": "Updates an existing trip identified by its trip code. Sends updated trip fields in the request body. Requires a valid Bearer token for authorization."
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "authToken",
+      "value": ""
+    }
+  ]
+}

@@ -3,23 +3,22 @@
  * Author: Stacey Marchand
  * Class: SNHU CS-499 Capstone
  * Purpose: Sticky top navigation bar that displays the portal branding, an authenticated
- *          user's greeting, and a logout button with a confirmation dialog.
+ *          user's greeting with role badge, and a logout button with confirmation dialog.
  */
 
 import React, { useState } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../api/AuthContext'
 import { LogOut } from 'lucide-react'
 import ConfirmDialog from './ConfirmDialog'
 
 const Navbar: React.FC = () => {
-  const { isLoggedIn, logout, getCurrentUser } = useAuth()
-  const navigate = useNavigate()
+  const { isLoggedIn, logout, getCurrentUser, isAdmin } = useAuth()
   const location = useLocation()
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
 
-  // Capture auth state once per render rather than calling these functions multiple times.
   const loggedIn = isLoggedIn()
+  const admin = loggedIn && isAdmin()
   const user = loggedIn ? getCurrentUser() : null
 
   // Hide the Login link when the user is already on the login page.
@@ -28,7 +27,6 @@ const Navbar: React.FC = () => {
   const handleLogout = () => {
     setShowLogoutConfirm(false)
     logout()
-    navigate('/login')
   }
 
   // Sticky bar spanning the full viewport width with brand title left, auth controls right.
@@ -49,6 +47,15 @@ const Navbar: React.FC = () => {
               {user && (
                 <span className="text-slate-400 text-sm hidden sm:block">
                   Welcome, <span className="font-medium text-white">{user.name}</span>
+                  {admin ? (
+                    <span className="ml-2 text-xs bg-cyan-900/50 text-cyan-400 border border-cyan-700 px-1.5 py-0.5 rounded-full">
+                      admin
+                    </span>
+                  ) : (
+                    <span className="ml-2 text-xs bg-slate-700/60 text-slate-400 border border-slate-600 px-1.5 py-0.5 rounded-full">
+                      standard user
+                    </span>
+                  )}
                 </span>
               )}
 
