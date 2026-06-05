@@ -8,7 +8,7 @@
 
 import React from 'react'
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom'
-import { AuthProvider } from './context/AuthContext'
+import { AuthProvider } from './api/AuthContext'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import LoginPage from './pages/LoginPage'
@@ -35,7 +35,7 @@ const router = createBrowserRouter(
         {
           path: '/add-trip',
           element: (
-            <ProtectedRoute>
+            <ProtectedRoute requiredRole="admin">
               <AddTripPage />
             </ProtectedRoute>
           ),
@@ -43,7 +43,7 @@ const router = createBrowserRouter(
         {
           path: '/edit-trip/:code',
           element: (
-            <ProtectedRoute>
+            <ProtectedRoute requiredRole="admin">
               <EditTripPage />
             </ProtectedRoute>
           ),

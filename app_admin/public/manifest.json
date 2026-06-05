@@ -10,7 +10,7 @@
     {
       "src": "logo.png",
       "type": "image/png",
-      "sizes": "any"
+      "sizes": "200x100"
     }
   ],
   "start_url": ".",

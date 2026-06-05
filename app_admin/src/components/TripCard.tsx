@@ -16,11 +16,12 @@ import { resolveImageUrl, sanitizeHtml } from '../utils/tripHelpers'
 interface TripCardProps {
   trip: Trip
   onDeleted: (message?: string) => void
+  isAdmin?: boolean
 }
 
 const fallbackImage = 'https://placehold.co/400x220/1a2a4a/c8d8f0?text=No+Image'
 
-const TripCard: React.FC<TripCardProps> = ({ trip, onDeleted }) => {
+const TripCard: React.FC<TripCardProps> = ({ trip, onDeleted, isAdmin = false }) => {
   const navigate = useNavigate()
   const [showConfirm, setShowConfirm] = useState(false)
   const [deleteError, setDeleteError] = useState('')
@@ -66,7 +67,7 @@ const TripCard: React.FC<TripCardProps> = ({ trip, onDeleted }) => {
   const formattedDate = useMemo(
     () =>
       trip.start
-        ? new Date(trip.start).toLocaleDateString('en-US', {
+        ? new Date(`${trip.start}T00:00:00`).toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'long',
             day: 'numeric',
@@ -178,23 +179,27 @@ const TripCard: React.FC<TripCardProps> = ({ trip, onDeleted }) => {
               <span className="text-xs font-normal text-slate-500 ml-0.5">/person</span>
             </span>
 
-            {/* Buttons */}
+            {/* Buttons - only admins can edit or delete */}
             <div className="flex gap-2">
-              {/* Delete */}
-              <button
-                onClick={handleDeleteRequest}
-                className="text-sm font-medium bg-red-900/20 hover:bg-red-900/40 text-red-400 border border-red-800 px-3 py-1.5 rounded-lg transition-colors"
-              >
-                Delete
-              </button>
+              {isAdmin && (
+                <>
+                  {/* Delete */}
+                  <button
+                    onClick={handleDeleteRequest}
+                    className="text-sm font-medium bg-red-900/20 hover:bg-red-900/40 text-red-400 border border-red-800 px-3 py-1.5 rounded-lg transition-colors"
+                  >
+                    Delete
+                  </button>
 
-              {/* Edit */}
-              <button
-                onClick={handleEdit}
-                className="text-sm font-medium bg-cyan-600 hover:bg-cyan-700 text-white px-3 py-1.5 rounded-lg transition-colors"
-              >
-                Edit
-              </button>
+                  {/* Edit */}
+                  <button
+                    onClick={handleEdit}
+                    className="text-sm font-medium bg-cyan-600 hover:bg-cyan-700 text-white px-3 py-1.5 rounded-lg transition-colors"
+                  >
+                    Edit
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

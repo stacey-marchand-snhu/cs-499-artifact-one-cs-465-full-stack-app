@@ -25,7 +25,8 @@ const EditTripPage: React.FC = () => {
     }
 
     // getTrip returns an array even for a single match; read index [0].
-    // Start date is normalized to YYYY-MM-DD because the raw ISO string from MongoDB includes a time component the date input rejects.
+    // The start date is normalized to YYYY-MM-DD so it populates the date input correctly;
+    // Firestore stores dates as ISO strings which may include a time component the input rejects.
     getTrip(code)
       .then((data) => {
         if (data && data.length > 0) {
@@ -44,7 +45,7 @@ const EditTripPage: React.FC = () => {
   // Persists the edited trip, then returns to the dashboard with a success toast.
   const handleSubmit = async (data: TripFormData) => {
     if (!trip) return
-    await updateTrip({ ...data, _id: trip._id })
+    await updateTrip({ ...data, id: trip.id })
     navigate('/', { state: { toast: 'Trip saved successfully!', toastType: 'success' } })
   }
 
