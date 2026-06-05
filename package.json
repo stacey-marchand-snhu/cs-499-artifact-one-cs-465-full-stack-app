@@ -2,6 +2,9 @@
   "name": "cs465-fullstack",
   "version": "0.0.0",
   "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "seed-db": "node ./app_api/models/seed.js",
     "start": "node ./bin/www"
@@ -11,12 +14,11 @@
   },
   "dependencies": {
     "cookie-parser": "~1.4.4",
-    "crypto": "^1.0.1",
     "debug": "~2.6.9",
     "dotenv": "^17.3.1",
     "express": "^4.22.1",
-    "express-jwt": "^8.5.1",
-    "hbs": "^4.2.0",
+    "express-rate-limit": "^8.5.1",
+    "hbs": "4.2.1",
     "http-errors": "~1.6.3",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.2.1",
