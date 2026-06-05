@@ -1,13 +1,24 @@
 const jwt = require('jsonwebtoken'); // Enable JSON Web Tokens
 const express = require("express");
 const router = express.Router();
+const rateLimit = require("express-rate-limit");
 
 // Bring in the controller module
 const tripsController = require("../controllers/trips");
 const authController = require("../controllers/authentication");
 
+// Rate limiter: max 10 login attempts per 5 minutes per IP
+const loginLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000, // 5 minutes
+  max: 10,
+  standardHeaders: true,  // Return rate-limit info in RateLimit-* headers
+  legacyHeaders: false,
+  message: { message: "Too many login attempts. Please try again in 5 minutes." },
+  skipSuccessfulRequests: true, // Only count failed attempts against the limit
+});
+
 // Method to authenticate our JWT
-function authenticateJWT(req, res, next) {
+const authenticateJWT = (req, res, next) => {
   // console.log('In Middleware');
   const authHeader = req.headers['authorization'];
 
@@ -24,26 +35,25 @@ function authenticateJWT(req, res, next) {
   }
 
   const token = authHeader.split(' ')[1];
-  // console.log('Token: ' + token);
   if (token == null) {
     console.log('Null Bearer Token');
     return res.sendStatus(401);
   }
 
-  // console.log(process.env.JWT_SECRET);
-  // console.log(jwt.decode(token));
-  const verified = jwt.verify(token, process.env.JWT_SECRET, (err, verified) => {
+  // next() must be called inside the callback so the request only proceeds
+  // once verification has actually completed successfully.
+  jwt.verify(token, process.env.JWT_SECRET, (err, verified) => {
     if (err) {
-      return res.sendStatus(401).json('Token Validation Error!');
+      return res.sendStatus(401);
     }
-    req.auth = verified; // Set the auth paramto the decoded object
+    req.auth = verified; // Set the auth param to the decoded object
+    next();
   });
-  next(); // We need to continue or this will hang forever
 }
 
 // Define routes and route handlers
 router
-    .route("/login").post(authController.login);
+    .route("/login").post(loginLimiter, authController.login);
 router
     .route("/register").post(authController.register);
 router

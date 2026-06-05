@@ -2,18 +2,25 @@
 const Mongoose = require('./db');
 const Trip = require('./travlr');
 
-// Read seed data from json file
-var fs = require('fs');
-var trips = JSON.parse(fs.readFileSync('./data/trips.json', 'utf8'));
+// Read seed data from JSON file.
+const fs = require("fs");
+const trips = JSON.parse(fs.readFileSync("./data/trips.json", "utf8"));
 
-// delete any existing records, then insert seed data
+// Delete any existing records, then insert seed data.
 const seedDB = async () => {
     await Trip.deleteMany({});
     await Trip.insertMany(trips);
 };
 
-// Close the MongoDB connection and exit
-seedDB().then(async () => {
+// Close the MongoDB connection and exit.
+seedDB()
+  .then(async () => {
     await Mongoose.connection.close();
+    console.log('Database seeded successfully.');
     process.exit(0);
-});
+  })
+  .catch(async (err) => {
+    console.error('Seed failed:', err.message);
+    await Mongoose.connection.close();
+    process.exit(1);
+  });
